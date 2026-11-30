@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FLIPERAMA — mood board v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Permanent+Marker&family=Kaushan+Script&family=Bungee&family=Bungee+Shade&family=Archivo+Black&family=Space+Mono:wght@400;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* Mood v2: the timeline of a 90s arcade blog. Black, a column of posts, mint notes, a cyan-to-violet rail.
+   Inside the posts: VHS, cassette, vinyl, Vice pastels, clear plastic, logo sheets, comics, the game screens. */
+:root{
+  --black:#050505; --post:#0E0E10; --mint:#5CF2C1; --rail1:#2EE6D6; --rail2:#7B5CFF; --rail3:#C13CFF;
+  --vice-pink:#FF5FA2; --vice-teal:#12D6C5; --vhs-blue:#1530E8; --cream:#EFE6D2; --red:#E8322B; --ink:#111;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--black);color:#ddd;font:15px/1.5 "Space Mono",ui-monospace,monospace}
+.rail{position:fixed;left:0;top:0;bottom:0;width:30px;background:linear-gradient(180deg,var(--rail1),var(--rail2) 55%,var(--rail3));
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;z-index:5}
+.rail svg{width:15px;height:15px;fill:none;stroke:var(--mint);stroke-width:2.2;filter:drop-shadow(0 0 1px #000)}
+.rail svg.fill{fill:var(--mint);stroke:none}
+main{margin-left:30px;padding:0 12px 80px}
+header{max-width:1180px;margin:0 auto;padding:26px 6px 18px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+header h1{margin:0;font:400 28px "Bungee",sans-serif;color:#fff;letter-spacing:.02em}
+header h1 span{color:var(--mint)}
+header p{margin:0;color:var(--mint);font-size:13px}
+.feed{max-width:1180px;margin:0 auto;columns:3 330px;column-gap:12px}
+.post{break-inside:avoid;margin:0 0 12px;background:var(--post);display:block}
+.post .art{position:relative;overflow:hidden}
+.notes{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;color:var(--mint);font-size:13px}
+.notes .acts{display:flex;gap:12px}
+.notes svg{width:15px;height:15px;stroke:var(--mint);fill:none;stroke-width:2}
+.notes svg.fill{fill:var(--mint);stroke:none}
+.cap{padding:10px 12px 0;color:var(--mint);font-size:12px;letter-spacing:.04em}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1;image-rendering:pixelated;image-rendering:crisp-edges}
+
+/* VHS */
+.vhs{background:#000}
+.vhs .scr{position:relative;filter:saturate(1.25) contrast(1.05)}
+.vhs .scr canvas{filter:drop-shadow(2px 0 0 rgba(255,0,60,.55)) drop-shadow(-2px 0 0 rgba(0,200,255,.45))}
+.vhs .scr::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:repeating-linear-gradient(180deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+.vhs .track{position:absolute;left:0;right:0;height:14%;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(255,255,255,.13) 40%,rgba(255,255,255,.04) 60%,transparent);
+  mix-blend-mode:screen;animation:track 5.5s linear infinite}
+@keyframes track{from{top:-15%}to{top:110%}}
+.osd{position:absolute;z-index:3;font:400 30px/1 "VT323",monospace;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.6);letter-spacing:.04em}
+.osd.tl{left:14px;top:12px}.osd.tr{right:14px;top:12px}.osd.bl{left:14px;bottom:12px}.osd.br{right:14px;bottom:12px;font-size:24px}
+.blink{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.bluescreen{aspect-ratio:4/3;background:var(--vhs-blue);display:grid;place-items:center;position:relative}
+.bluescreen .osd{position:static;font-size:44px;text-align:center;line-height:1.1}
+
+/* cassette */
+.k7wrap{padding:26px 18px;background:radial-gradient(circle at 30% 20%,#3a3a44,#121216)}
+.k7{position:relative;aspect-ratio:1.6;border-radius:10px;background:linear-gradient(180deg,#26262b,#16161a);box-shadow:inset 0 0 0 2px #333,0 14px 30px rgba(0,0,0,.6);padding:8% 6% 0}
+.k7 .label{position:relative;height:62%;border-radius:4px;background:var(--cream);overflow:hidden;
+  background-image:linear-gradient(180deg,transparent 0 22%,var(--red) 22% 26%,transparent 26% 74%,#1F6FD1 74% 78%,transparent 78%)}
+.k7 .hand{position:absolute;left:7%;top:3%;font:400 clamp(15px,2.2vw,22px)/1.1 "Permanent Marker",cursive;color:#16224f;transform:rotate(-2deg)}
+.k7 .side{position:absolute;right:6%;top:4%;font:400 clamp(20px,3vw,30px) "Bungee",sans-serif;color:var(--red)}
+.k7 .win{position:absolute;left:24%;right:24%;top:36%;height:30%;border-radius:20px;background:rgba(20,20,26,.92);display:flex;justify-content:space-around;align-items:center}
+.k7 .reel{width:24%;aspect-ratio:1;border-radius:50%;background:repeating-conic-gradient(#ddd 0 30deg,#777 30deg 60deg);
+  box-shadow:0 0 0 4px #4a2f22;animation:spin 3s linear infinite}
+.k7 .reel:last-child{box-shadow:0 0 0 10px #4a2f22}
+@keyframes spin{to{transform:rotate(360deg)}}
+.k7 .screws{position:absolute;left:30%;right:30%;bottom:6%;height:14%;background:#1d1d22;clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)}
+.jcard{margin-top:16px;background:var(--cream);color:#16224f;padding:12px 14px;font:400 15px/1.5 "Permanent Marker",cursive;transform:rotate(1deg)}
+.jcard b{font-family:"Bungee",sans-serif;font-weight:400;color:var(--red)}
+
+/* vinyl */
+.vinyl{aspect-ratio:1;display:grid;place-items:center;background:linear-gradient(135deg,var(--vice-teal),#0a8c93)}
+.disc{width:84%;aspect-ratio:1;border-radius:50%;position:relative;animation:spin 1.8s linear infinite;
+  background:radial-gradient(circle,transparent 0 33%,#000 33.4%),repeating-radial-gradient(circle,#111 0 1.2px,#1d1d1d 1.6px 2.4px);
+  box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.disc::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 40deg,rgba(255,255,255,.14) 50deg,transparent 70deg 210deg,rgba(255,255,255,.1) 225deg,transparent 245deg)}
+.disc .lab{position:absolute;inset:33%;border-radius:50%;background:radial-gradient(circle,#000 0 4%,var(--vice-pink) 4.5% 100%);
+  display:grid;place-items:center;text-align:center;font:400 clamp(9px,1.3vw,13px)/1.2 "Bungee",sans-serif;color:#fff}
+.disc .lab span{display:block;font:400 clamp(7px,1vw,10px) "Space Mono",monospace;color:#2a0b1c}
+
+/* Vice */
+.vice{aspect-ratio:4/5;position:relative;overflow:hidden;
+  background:linear-gradient(180deg,#1b1046 0%,#5b2a86 28%,var(--vice-pink) 56%,#ffb26b 70%,#ffe08a 74%,var(--vice-teal) 74.4%,#0b7c86 100%)}
+.vice .sun{position:absolute;left:50%;top:52%;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
+  background:linear-gradient(180deg,#fff2a8,#ff7aa8);-webkit-mask-image:linear-gradient(180deg,#000 0 55%,transparent 55% 60%,#000 60% 68%,transparent 68% 72%,#000 72% 79%,transparent 79% 82%,#000 82%)}
+.vice svg{position:absolute;bottom:0;width:100%;height:auto}
+.vice .script{position:absolute;left:0;right:0;top:9%;text-align:center;font:400 clamp(44px,7vw,74px)/1 "Kaushan Script",cursive;color:#fff;
+  text-shadow:0 0 18px var(--vice-pink),3px 3px 0 var(--vice-teal);transform:rotate(-6deg)}
+.vice .year{position:absolute;right:10%;top:30%;font:400 20px "Bungee",sans-serif;color:var(--vice-teal);letter-spacing:.3em}
+
+/* logo sheet (white page) */
+.sheet{background:#f4f4f1;color:#000;padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:16px 12px;align-items:center}
+.sheet>*{justify-self:center;text-align:center}
+.lg1{font:400 34px/1 "Kaushan Script",cursive}
+.lg2{font:400 16px "Archivo Black",sans-serif;border:3px solid #000;padding:6px 8px;letter-spacing:.12em}
+.lg3{width:110px;height:110px;border-radius:50%;border:3px solid #000;display:grid;place-items:center;font:400 12px "Archivo Black",sans-serif;position:relative}
+.lg3::before{content:"";position:absolute;inset:8px;border-radius:50%;border:1px solid #000}
+.lg4{font:400 13px/1.05 "Archivo Black",sans-serif;letter-spacing:.3em;writing-mode:vertical-rl;transform:rotate(180deg)}
+.lg5{font:400 26px/1 "Bungee Shade",sans-serif}
+.lg6{font:400 11px "Space Mono",monospace;letter-spacing:.32em;text-transform:uppercase;border-top:2px solid #000;border-bottom:2px solid #000;padding:4px 0}
+.lg7{font:400 30px/1 "Permanent Marker",cursive;transform:rotate(-8deg)}
+.lg8{font:400 10px "Press Start 2P",monospace;background:#000;color:#f4f4f1;padding:8px 10px}
+.sheet svg{width:110px}
+
+/* clear plastic */
+.clear{background:#f2f3f4;padding:22px;display:grid;place-items:center}
+.clear svg{width:100%;height:auto}
+
+/* VS screen */
+.vs{aspect-ratio:4/3;position:relative;background:linear-gradient(135deg,#2d0a5c 0 49.6%,#000 49.6% 50.4%,#7a0f3d 50.4%);overflow:hidden}
+.vs .side{position:absolute;bottom:8%;width:44%;display:flex;flex-direction:column;align-items:center;gap:8px}
+.vs .side.l{left:2%}.vs .side.r{right:2%}
+.vs svg{width:60%;height:auto;shape-rendering:crispEdges;image-rendering:pixelated}
+.vs .nm{font:400 11px "Press Start 2P",monospace;color:#fff;background:rgba(0,0,0,.5);padding:6px 8px}
+.vs .big{position:absolute;left:0;right:0;top:20%;text-align:center;font:400 clamp(54px,9vw,86px)/1 "Bungee",sans-serif;color:#ffd84a;
+  text-shadow:4px 4px 0 var(--red),8px 8px 0 #000;transform:skewX(-10deg)}
+.vs .round{position:absolute;left:0;right:0;top:6%;text-align:center;font:400 12px "Press Start 2P",monospace;color:#fff}
+
+/* comic */
+.comic{aspect-ratio:4/5;position:relative;overflow:hidden;background:#ffd84a;border:6px solid #fff;
+  background-image:radial-gradient(circle,rgba(232,50,43,.55) 1.6px,transparent 2px);background-size:8px 8px}
+.comic .burst{position:absolute;left:50%;top:44%;width:96%;aspect-ratio:1;transform:translate(-50%,-50%);
+  background:repeating-conic-gradient(#fff 0 6deg,transparent 6deg 14deg);-webkit-mask-image:radial-gradient(circle,#000 0 30%,transparent 70%)}
+.comic .sfx{position:absolute;left:0;right:0;top:34%;text-align:center;font:400 clamp(44px,7vw,70px)/1 "Bungee",sans-serif;color:var(--red);
+  -webkit-text-stroke:3px #000;transform:rotate(-8deg);text-shadow:5px 5px 0 #000}
+.comic .bubble{position:absolute;left:8%;top:6%;max-width:62%;background:#fff;border:3px solid #000;border-radius:50%/40%;padding:14px 18px;
+  font:400 15px/1.15 "Archivo Black",sans-serif;color:#000;text-align:center}
+.comic .bubble::after{content:"";position:absolute;left:62%;bottom:-18px;border:10px solid transparent;border-top:18px solid #000}
+.comic .box{position:absolute;right:6%;bottom:6%;background:#fffbe6;border:3px solid #000;padding:8px 10px;font:400 12px/1.25 "Archivo Black",sans-serif;color:#000;max-width:60%}
+
+/* game disc */
+.disc2wrap{aspect-ratio:1;display:grid;place-items:center;background:#e9e9ec}
+.disc2{position:relative;width:86%;aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.disc2 canvas{position:absolute;inset:0;width:100%;height:100%}
+.disc2::before{content:"";position:absolute;inset:0;z-index:2;border-radius:50%;
+  background:radial-gradient(circle,#e9e9ec 0 9%,#bfc3c9 9.4% 14%,transparent 14.4%),conic-gradient(from 0deg,rgba(255,255,255,.18),transparent 20%,rgba(120,255,240,.18) 35%,transparent 50%,rgba(255,120,220,.16) 70%,transparent 85%)}
+.disc2 .print{position:absolute;z-index:3;left:0;right:0;bottom:16%;text-align:center;font:400 13px "Bungee",sans-serif;color:#fff;text-shadow:2px 2px 0 #000}
+
+/* screenshot grid (the anime-cap collage) */
+.grid4{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:#000}
+
+/* palette + type posts */
+.pal{display:grid;grid-template-columns:repeat(4,1fr)}
+.pal i{display:block;aspect-ratio:1}
+.pal span{display:block;padding:6px 8px;font-size:11px;color:var(--mint);background:var(--post)}
+.type{padding:18px;display:grid;gap:12px}
+.type .a{font:400 40px/1 "Kaushan Script",cursive;color:var(--vice-pink)}
+.type .b{font:400 32px/1 "Bungee",sans-serif;color:#fff}
+.type .c{font:400 34px/1 "VT323",monospace;color:#fff}
+.type .d{font:400 24px/1.1 "Permanent Marker",cursive;color:var(--cream)}
+.type .e{font:400 11px "Press Start 2P",monospace;color:var(--mint)}
+.type small{display:block;color:#888;font-size:11px;margin-top:2px}
+
+/* token + record paper */
+.token{aspect-ratio:4/3;background:#1a1a1d;display:grid;place-items:center;position:relative;overflow:hidden}
+.token i{width:44%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6d8,#d4b46a 45%,#8a6a2e 80%);
+  box-shadow:inset 0 0 0 7px #b38f45,inset 0 0 0 14px #e7cc85,0 12px 0 rgba(0,0,0,.5);display:grid;place-items:center;transform:rotate(-12deg)}
+.token i::after{content:"FICHA";font:400 13px "Archivo Black",sans-serif;color:#6b4f1f;letter-spacing:.12em}
+.token .paper{position:absolute;right:6%;bottom:8%;background:#f7f3e6;color:#1d3fa0;font:400 16px/1.25 "Permanent Marker",cursive;padding:10px 12px;transform:rotate(6deg);box-shadow:4px 6px 0 rgba(0,0,0,.5)}
+.token .paper::before{content:"";position:absolute;left:30%;top:-9px;width:40%;height:18px;background:rgba(232,220,166,.85);transform:rotate(-4deg)}
+
+/* graffiti tag */
+.tag{aspect-ratio:16/10;display:grid;place-items:center;position:relative;overflow:hidden;
+  background:repeating-linear-gradient(90deg,#57575c 0 2px,#4d4d52 2px 90px),linear-gradient(#58585d,#3d3d42)}
+.tag .t{font:400 clamp(46px,8vw,82px)/1 "Permanent Marker",cursive;color:var(--vice-pink);transform:rotate(-6deg);
+  text-shadow:3px 3px 0 #000,-2px -2px 0 var(--vice-teal),0 0 24px rgba(255,95,162,.5)}
+.tag .drip{position:absolute;width:4px;background:var(--vice-pink);border-radius:0 0 3px 3px}
+.tag .crown{position:absolute;left:18%;top:16%;font:400 26px "Permanent Marker",cursive;color:#ffd84a;transform:rotate(-14deg)}
+
+footer{max-width:1180px;margin:30px auto 0;color:#666;font-size:12px;padding:0 6px}
+#fixture{position:absolute;left:-9999px;top:0;width:400px}
+.playbtn{cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<nav class="rail" aria-hidden="true">
+  <svg class="fill" viewBox="0 0 24 24"><path d="M12 3 2 12h3v8h5v-5h4v5h5v-8h3z"/></svg>
+  <svg class="fill" viewBox="0 0 24 24"><path d="M3 6h18v12H3z M3 6l9 7 9-7" style="fill:none;stroke:var(--mint);stroke-width:2.2"/></svg>
+  <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5M12 8v5l3 2"/></svg>
+  <svg viewBox="0 0 24 24"><path d="M3 7h4l10 10h4M3 17h4l10-10h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>
+</nav>
+<main>
+<header>
+  <h1>fliperama <span>broke</span></h1>
+  <p>mood board v2 · fichas, fitas, discos e telas de tubo · 1986–1999</p>
+</header>
+
+<div class="feed">
+
+  <article class="post vhs">
+    <div class="art scr playbtn" id="vhs-a" title="Clique para ouvir o chip PULSO">
+      <div class="track"></div>
+      <span class="osd tr blink">●REC</span>
+      <span class="osd bl">PLAY ► SP</span><span class="osd br">00:12:47</span>
+    </div>
+    <p class="cap">FITA 01 · CORREDOR · gravado da TV em 93 · clique para ouvir</p>
+    <div class="notes"><span>1.204 notas</span><span class="acts"><svg class="fill" viewBox="0 0 24 24"><path d="M12 21 3 12a5 5 0 0 1 9-6 5 5 0 0 1 9 6z"/></svg><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg></span></div>
+  </article>
+
+  <article class="post">
+    <div class="art k7wrap">
+      <div class="k7">
+        <div class="label"><span class="hand">FLIPERAMA MIX '93</span><span class="side">A</span>
+          <div class="win"><span class="reel"></span><span class="reel"></span></div></div>
+        <div class="screws"></div>
+      </div>
+      <div class="jcard"><b>LADO A</b> pulso · onda · ruído<br><b>LADO B</b> fm · pwm · arpejo<br>não gravar por cima!!</div>
+    </div>
+    <div class="notes"><span>876 notas</span><span class="acts"><svg class="fill" viewBox="0 0 24 24"><path d="M12 21 3 12a5 5 0 0 1 9-6 5 5 0 0 1 9 6z"/></svg><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg></span></div>
+  </article>
+
+  <article class="post">
+    <div class="art grid4" id="grid4"></div>
+    <p class="cap">screencaps · onda · pênalti · pipa · pista</p>
+    <div class="notes"><span>2.391 notas</span><span class="acts"><svg class="fill" viewBox="0 0 24 24"><path d="M12 21 3 12a5 5 0 0 1 9-6 5 5 0 0 1 9 6z"/></svg><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg></span></div>
+  </article>
+
+  <article class="post">
+    <div class="art sheet">
+      <span class="lg1">Fliperama</span>
+      <span class="lg2">FLIPERAMA</span>
+      <span class="lg3">FICHA · 1993</span>
+      <span class="lg4">FLIPERAMA</span>
+      <span class="lg5">FLIPER</span>
+      <span class="lg6">Fliperama Int'l</span>
+      <span class="lg7">flipa!</span>
+      <span class="lg8">FLIPERAMA</span>
+      <svg viewBox="0 0 120 70" aria-hidden="true"><rect x="2" y="2" width="116" height="66" rx="6" fill="none" stroke="#000" stroke-width="3"/><circle cx="44" cy="36" r="26" fill="none" stroke="#000" stroke-width="3"/><circle cx="44" cy="36" r="5" fill="#000"/><path d="M92 12v34l-18 10" fill="none" stroke="#000" stroke-width="3"/><circle cx="92" cy="12" r="4" fill="#000"/></svg>
+      <span class="lg2" style="font-size:11px">SOUND CHIPS</span>
+    </div>
+    <p class="cap">folha de logos · adesivo · camiseta · bordado de boné</p>
+    <div class="notes"><span>658 notas</span><span class="acts"><svg class="fill" viewBox="0 0 24 24"><path d="M12 21 3 12a5 5 0 0 1 9-6 5 5 0 0 1 9 6z"/></svg><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg></span></div>
+  </article>
+
+  <article class="post">
+    <div class="art vice">
+      <div class="sun"></div>
+      <div class="script">Fliperama</div><div class="year">1986</div>
+      <svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true">
+        <g fill="#1b0b2e">
+          <path d="M60 200 C62 150 66 110 74 70 L78 70 C72 110 70 150 70 200Z"/>
+          <path d="M76 70c-30-10-50 0-62 16 18-8 36-10 60-8-26 4-42 14-50 28 20-14 40-20 52-20-12 10-18 22-18 34 12-16 20-26 22-30 4 10 6 22 4 36 8-14 8-28 4-40 14 4 26 14 34 26-2-18-14-32-30-38 18-2 34 2 46 10-12-14-30-20-50-16 10-8 24-12 40-10-18-8-38-4-52 12z"/>
+          <path d="M330 200 C328 160 322 130 312 100 L316 98 C326 130 334 160 338 200Z"/>
+          <path d="M314 98c-24-8-40 0-50 12 14-6 28-8 46-6-20 4-32 12-38 22 16-10 30-14 40-14-8 8-12 18-12 26 8-12 14-20 16-22 2 8 4 16 2 26 6-10 6-20 2-30 10 4 20 10 26 20-2-14-10-24-22-28 14 0 26 2 36 8-10-10-22-16-38-12 8-6 18-8 30-8-14-6-28-2-38 8z"/>
+          <rect x="0" y="186" width="400" height="14"/>
+        </g>
+      </svg>
+    </div>
+    <p class="cap">noite de neon · rosa vice, verde-água, sol listrado</p>
+    <div class="notes"><span>3.077 notas</span><span class="acts"><svg class="fill" viewBox="0 0 24 24"><path d="M12 21 3 12a5 5 0 0 1 9-6 5 5 0 0 1 9 6z"/></svg><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg></span></div>
+  </article>
+
+  <article class="post">
+    <div class="art vinyl"><div class="disc"><div class="lab">FLIPERAMA<span>LADO B · 33⅓ RPM</span></div></div></div>
+    <p class="cap">o LP da trilha · lado B: fm · pwm · arpejo</p>
+    <div class="notes"><span>1.512 notas</span><span class="acts"><svg class="fill" viewBox="0 0 24 24"><path d="M12 21 3 12a5 5 0 0 1 9-6 5 5 0 0 1 9 6z"/></svg><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg></span></div>
+  </article>
+
+  <article class="post">
+    <div class="art vs">
+      <div class="round">ROUND 1</div>
+      <div class="big">VS</div>
+      <div class="side l">
+        <svg viewBox="0 0 5 8" aria-hidden="true"><path fill="#F3E9D2" d="M2 0h2v2H2z"/><path fill="#E23D28" d="M1 2h3v1H1zM0 3h1v1H0zM2 3h2v1H2zM2 4h3v1H2z"/><path fill="#3EC1D3" d="M1 5h1v1H1zM3 5h1v1H3zM0 6h1v1H0zM4 6h1v1H4zM0 7h1v1H0z"/></svg>
+        <span class="nm">CORREDOR</span></div>
+      <div class="side r">
+        <svg viewBox="0 0 5 7" aria-hidden="true"><path fill="#F3E9D2" d="M1 0h3v2H1z"/><path fill="#E23D28" d="M0 2h1v1H0zM4 2h1v1H4z"/><path fill="#F2C14E" d="M1 2h3v3H1z"/><path fill="#1B1630" d="M1 5h1v2H1zM3 5h1v2H3z"/></svg>
+        <span class="nm">GOLEIRO</span></div>
+    </div>
+    <p class="cap">tela de seleção · os personagens são do FLIPERAMA</p>
+    <div class="notes"><span>941 notas</span><span class="acts"><svg class="fill" viewBox="0 0 24 24"><path d="M12 21 3 12a5 5 0 0 1 9-6 5 5 0 0 1 9 6z"/></svg><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg></span></div>
+  </article>
+
+  <article class="post">
+    <div class="art clear">
+      <svg viewBox="0 0 300 220" aria-hidden="true" fill="none" stroke="#9aa1a8" stroke-width="1.2">
+        <rect x="6" y="6" width="288" height="208" rx="18" fill="rgba(255,255,255,.55)" stroke="#b9bfc5" stroke-width="2"/>
+        <rect x="18" y="18" width="264" height="184" rx="10" stroke="#d0d4d8"/>
+        <rect x="26" y="26" width="92" height="74" rx="4" fill="#2b2f36" stroke="#2b2f36"/>
+        <rect x="32" y="32" width="80" height="62" fill="#3b2a6e" stroke="none"/>
+        <g stroke="#7c848c"><path d="M130 40h40v20h30M130 56h24v34h60M210 30v60M130 80h-6v40h120"/><path d="M60 110v20h60v-12h80"/></g>
+        <rect x="150" y="30" width="40" height="22" fill="#2f343b" stroke="none"/><rect x="214" y="44" width="30" height="30" fill="#2f343b" stroke="none"/>
+        <g fill="#c8ccd1" stroke="#8a9198"><circle cx="246" cy="110" r="14"/><circle cx="212" cy="110" r="14"/><circle cx="178" cy="110" r="14"/><circle cx="144" cy="110" r="14"/></g>
+        <g fill="#e4e6e9" stroke="#9aa1a8"><rect x="26" y="146" width="22" height="40" rx="3"/><rect x="52" y="146" width="22" height="40" rx="3"/><rect x="78" y="146" width="22" height="40" rx="3"/><rect x="104" y="146" width="22" height="40" rx="3"/><rect x="130" y="146" width="22" height="40" rx="3"/><rect x="156" y="146" width="22" height="40" rx="3"/><rect x="182" y="146" width="22" height="40" rx="3"/><rect x="208" y="146" width="22" height="40" rx="3"/><rect x="234" y="146" width="22" height="40" rx="3"/></g>
+        <g fill="#2b2f36" stroke="none"><rect x="40" y="146" width="12" height="24" rx="2"/><rect x="66" y="146" width="12" height="24" rx="2"/><rect x="118" y="146" width="12" height="24" rx="2"/><rect x="144" y="146" width="12" height="24" rx="2"/><rect x="170" y="146" width="12" height="24" rx="2"/></g>
+        <g fill="#b4bac0" stroke="none" opacity=".7"><circle cx="270" cy="160" r="1.4"/><circle cx="276" cy="160" r="1.4"/><circle cx="270" cy="166" r="1.4"/><circle cx="276" cy="166" r="1.4"/><circle cx="270" cy="172" r="1.4"/><circle cx="276" cy="172" r="1.4"/></g>
+      </svg>
+    </div>
+    <p class="cap">edição transparente · dá para ver o chip por dentro</p>
+    <div class="notes"><span>2.208 notas</span><span class="acts"><svg class="fill" viewBox="0 0 24 24"><path d="M12 21 3 12a5 5 0 0 1 9-6 5 5 0 0 1 9 6z"/></svg><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg></span></div>
+  </article>
+
+  <article class="post">
+    <div class="art comic">
+      <div class="burst"></div>
+      <div class="bubble">Mãe, me dá mais uma ficha?!</div>
+      <div class="sfx">KA-CHING!</div>
+      <div class="box">Enquanto isso, no fliperama do bairro…</div>
+    </div>
+    <p class="cap">gibi de banca, edição 12</p>
+    <div class="notes"><span>412 notas</span><span class="acts"><svg class="fill" viewBox="0 0 24 24"><path d="M12 21 3 12a5 5 0 0 1 9-6 5 5 0 0 1 9 6z"/></svg><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg></span></div>
+  </article>
+
+  <article class="post">
+    <div class="art disc2wrap"><div class="disc2" id="disc2"><div class="print">FLIPERAMA · DISCO 1</div></div></div>
+    <p class="cap">o disco do console · arte: réveillon</p>
+    <div class="notes"><span>1.866 notas</span><span class="acts"><svg class="fill" viewBox="0 0 24 24"><path d="M12 21 3 12a5 5 0 0 1 9-6 5 5 0 0 1 9 6z"/></svg><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg></span></div>
+  </article>
+
+  <article class="post">
+    <div class="art bluescreen"><span class="osd">▶ PLAY<br><span class="blink">FLIPERAMA</span><br>CANAL 3</span></div>
+    <div class="notes"><span>530 notas</span><span class="acts"><svg class="fill" viewBox="0 0 24 24"><path d="M12 21 3 12a5 5 0 0 1 9-6 5 5 0 0 1 9 6z"/></svg><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg></span></div>
+  </article>
+
+  <article class="post">
+    <div class="art tag"><span class="crown">♛</span><span class="t">fliperama</span>
+      <i class="drip" style="left:30%;top:58%;height:42px"></i><i class="drip" style="left:47%;top:60%;height:26px"></i><i class="drip" style="left:66%;top:56%;height:54px"></i></div>
+    <p class="cap">no muro da estação</p>
+    <div class="notes"><span>1.099 notas</span><span class="acts"><svg class="fill" viewBox="0 0 24 24"><path d="M12 21 3 12a5 5 0 0 1 9-6 5 5 0 0 1 9 6z"/></svg><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg></span></div>
+  </article>
+
+  <article class="post">
+    <div class="art token"><i></i><div class="paper">RECORDE<br>DUDU 98.420</div></div>
+    <p class="cap">uma ficha e o recorde colado na máquina</p>
+    <div class="notes"><span>774 notas</span><span class="acts"><svg class="fill" viewBox="0 0 24 24"><path d="M12 21 3 12a5 5 0 0 1 9-6 5 5 0 0 1 9 6z"/></svg><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg></span></div>
+  </article>
+
+  <article class="post">
+    <div class="art pal">
+      <div><i style="background:#050505"></i><span>#050505 preto</span></div>
+      <div><i style="background:#5CF2C1"></i><span>#5CF2C1 menta</span></div>
+      <div><i style="background:#FF5FA2"></i><span>#FF5FA2 vice</span></div>
+      <div><i style="background:#12D6C5"></i><span>#12D6C5 água</span></div>
+      <div><i style="background:#1530E8"></i><span>#1530E8 vhs</span></div>
+      <div><i style="background:#EFE6D2"></i><span>#EFE6D2 fita</span></div>
+      <div><i style="background:#E8322B"></i><span>#E8322B etiqueta</span></div>
+      <div><i style="background:#FFD84A"></i><span>#FFD84A gibi</span></div>
+    </div>
+    <p class="cap">paleta · preto de fundo, menta nas notas, o resto nos posts</p>
+    <div class="notes"><span>288 notas</span><span class="acts"><svg class="fill" viewBox="0 0 24 24"><path d="M12 21 3 12a5 5 0 0 1 9-6 5 5 0 0 1 9 6z"/></svg><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg></span></div>
+  </article>
+
+  <article class="post">
+    <div class="art type">
+      <div><span class="a">Fliperama</span><small>Kaushan Script · o letreiro vice</small></div>
+      <div><span class="b">INSIRA FICHA</span><small>Bungee · placa, adesivo, VS</small></div>
+      <div><span class="c">PLAY ► 00:12:47</span><small>VT323 · o OSD do videocassete</small></div>
+      <div><span class="d">lado A, não apagar</span><small>Permanent Marker · etiqueta de fita, recorde</small></div>
+      <div><span class="e">PLACAR 004120</span><small>Press Start 2P · dentro do jogo</small></div>
+    </div>
+    <div class="notes"><span>197 notas</span><span class="acts"><svg class="fill" viewBox="0 0 24 24"><path d="M12 21 3 12a5 5 0 0 1 9-6 5 5 0 0 1 9 6z"/></svg><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg></span></div>
+  </article>
+
+</div>
+<footer>FLIPERAMA · mood board v2 (após o arcadebroke) · tudo desenhado em CSS e SVG; as telas são as cenas do jogo, ao vivo. Personagens, logos e capas são do FLIPERAMA.</footer>
+</main>
+
+<!-- the six cabinets from the site, built off screen; their canvases are moved into the posts -->
+<div id="fixture" aria-hidden="true"><button id="motion"></button><span id="status"></span><div id="salao"></div><div id="teclado"><span id="teclado-l"></span><div id="keys"></div></div></div>
+<script src="../../site/arcade.js"></script>
+<script>
+(function () {
+  const cv = cabs.map(c => c.el.querySelector('canvas'));
+  /* the posts are where they draw now: keep them drawing (the off-screen cabinets would read as hidden) */
+  cabs.forEach(c => Object.defineProperty(c, 'visible', { get: () => true, set() {} }));
+  const put = (canvas, host) => { if (host && canvas) host.prepend(canvas); };
+  put(cv[0], document.getElementById('vhs-a'));               /* PULSO: CORREDOR on the tape */
+  const g = document.getElementById('grid4');
+  [1, 2, 3, 4].forEach(i => g.append(cv[i]));                /* ONDA PÊNALTI PIPA PISTA as screencaps */
+  put(cv[5], document.getElementById('disc2'));               /* ARPEJO: RÉVEILLON printed on the disc */
+  document.getElementById('vhs-a').addEventListener('click', () => toggle(cabs[0]));
+})();
+</script>
+</body>
+</html>
