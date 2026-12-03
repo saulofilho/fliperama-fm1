@@ -150,7 +150,7 @@ export AC79_SDK="${AC79_SDK:-$HOME/fw-AC79_AIoT_SDK}"
 cd "$(dirname "$0")/.."
 OUT=build/host
 mkdir -p "$OUT"
-CC="${CC:-cc} -O1 -Wall -Wno-unused-function"
+CC="${CC:-cc} -O1 -Wall -Wno-unused-function -DJUNGLE_AUDIO_CODE="   # (FLIPERAMA) fm1.h is not in the published tree; the firmware build defines it the same way
 fail=0
 run() { echo "== $1"; shift; "$@" || fail=1; }
 

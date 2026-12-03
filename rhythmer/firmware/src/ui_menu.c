@@ -249,24 +249,22 @@ static int32_t menu_document(int32_t y, int draw)
     if (ui.menu == 3)
         return prof_document(y, draw);
     if (draw) {
-        cv_text(6, y + 2, &AF_L, "JAZZY OS", T_THEME);
-        cv_text(6, y + 38, &AF_S, "Firmware for the MVAVE FM-1", T_TEXT);
+        cv_text(6, y + 2, &AF_L, "FLIPERAMA", T_THEME);
+        cv_text(6, y + 38, &AF_S, "Firmware for the M-VAVE FM-1", T_TEXT);
         cv_text(6, y + 58, &AF_M, FELUCCA_VERSION, T_THEME);
         cv_text_r(232, y + 61, &AF_S, __DATE__, T_MID, T_BG);
-        cv_text(6, y + 82, &AF_S, "by Jazzy Rhythmer", T_TEXT);   /* (0.6.96: the project's own) */
+        cv_text(6, y + 82, &AF_S, "by saulofilho", T_TEXT);
         cv_text(6, y + 100, &AF_S, "Free, GPL-3.0-only, no warranty", T_TEXT);
-        cv_text(6, y + 118, &AF_S, "Sound into motion.", T_TEXT);
-        cv_text(6, y + 138, &AF_S, "YOUTUBE", T_MID);
-        cv_text(6, y + 156, &AF_S, "@jazzyrhythmer", T_MID);
-        cv_text(6, y + 174, &AF_S, "INSTAGRAM / SAME", T_MID);
-        six_machine_glyph(0, ENGI_ACID, 72, 0x40000000u, 166, y + 126, 60, 52, T_TEXT);
+        cv_text(6, y + 118, &AF_S, "The music plays the game.", T_TEXT);
+        cv_text(6, y + 138, &AF_S, "SITE", T_MID);
+        cv_text(6, y + 156, &AF_S, "saulofilho.github.io", T_MID);
+        cv_text(6, y + 174, &AF_S, "/fliperama-fm1", T_MID);
     }
     y = menu_text("THE PROJECT", y + 216, T_THEME, draw);
-    y = menu_text("JAZZY OS by Jazzy Rhythmer", y, T_TEXT, draw);
-    y = menu_text("Six-track firmware for M-VAVE FM-1.", y, T_TEXT, draw);
-    y = menu_text("YouTube: youtube.com/@jazzyrhythmer", y + 4, T_MID, draw);
-    y = menu_text("Instagram: instagram.com/jazzyrhythmer", y, T_MID, draw);
-    y = menu_text("Based on JIANT/Felucca. Upstream copyrights retained.", y + 4, T_TEXT, draw);
+    y = menu_text("FLIPERAMA by saulofilho", y, T_TEXT, draw);
+    y = menu_text("An arcade of sound chips for the M-VAVE FM-1.", y, T_TEXT, draw);
+    y = menu_text("github.com/saulofilho/fliperama-fm1", y + 4, T_MID, draw);
+    y = menu_text("Built on JAZZY, JIANT and Felucca. Upstream copyrights retained.", y + 4, T_TEXT, draw);
     y = menu_text("GPL-3.0-only. Full notices in source and release.", y + 4, T_TEXT, draw);
     y -= 216;
     {   /* (0.6.17) the audio's load since power-on (voice.c load_diag): to tell what happened when it clicked */
@@ -364,7 +362,7 @@ static const char *menu_short(uint32_t row)          /* a card's label: a whole 
 }
 /* the panel's line under a row: what it does, in plain words; a value's own (v) where the values differ in kind */
 static const struct { uint8_t row, v; const char *s; } MI_HELP[] = {
-    {MI_THEME, 255, "JAZZY DARK / LIGHT"},
+    {MI_THEME, 255, "DARK / LIGHT"},
     {MI_LARGE, 255, "BIG LABELS AND VALUES"},
     {MI_SCOPE, 255, "EDIT PAGES: A SCOPE BY THE BEING"},
     {MI_ANIM, 255, "OFF: VALUES SNAP, NOTHING ROLLS"},

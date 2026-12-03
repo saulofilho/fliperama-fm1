@@ -1821,68 +1821,66 @@ static void draw_columns(void)
 #define SPL_WRITE 1000u
 #define SPL_HOLD 1100u
 static uint8_t spl_anim;
-/* Startup is a fixed six-machine identity, independent of track assignments.
- * Keep EMPTY defaults and all live track rendering unchanged. */
-static unsigned splash_engine(unsigned k){
- static const uint8_t machine[6]={ENGI_FMINI,ENGI_CZ,ENGI_PROPHET,ENGI_JUNO,ENGI_HORT,ENGI_BREAK};
- return machine[k%6u];
-}
+/* FLIPERAMA's boot: the wordmark assembles from falling pixel blocks over an arcade hall at night, then the six
+ * cabinets light up one by one and INSIRA FICHA blinks. Two bounded strips, no extra framebuffer, no audio state. */
+#define FL_PINK RGB(246,168,228)
+#define FL_MAG RGB(224,79,208)
+#define FL_VIO RGB(142,59,216)
+#define FL_NIGHT RGB(18,10,42)
+#define FL_LINE RGB(91,74,154)
+#define FL_CREAM RGB(243,230,200)
+static const uint16_t FL_CAB[6]={RGB(242,193,78),RGB(62,193,211),RGB(123,211,137),RGB(224,69,123),RGB(177,119,216),RGB(242,137,78)};
 static void splash_sig(int32_t px,uint32_t ms){
  (void)px;unsigned off=!!(ui_prefs&PREF_ANIM_OFF);if(off)ms=SPL_WRITE;
  unsigned progress=clamp((int)(ms*48u/SPL_WRITE),0,48);
- static const uint8_t g[5][7]={{7,2,2,2,18,18,12},{14,17,17,31,17,17,17},{31,1,2,4,8,16,31},{31,1,2,4,8,16,31},{17,17,10,4,4,4,4}};
- static const char *const part[6]={"FMINI-1","MELO CZ","PROPHET","FM-106","HORT","BREAK"};
- cv_begin(240,120,T_BG);
- cv_text_in(8,0,114,&AF_X,"JAZZY OS",T_TEXT,T_BG);
- cv_text_r(232,0,&AF_X,progress==48u?"READY":"STARTUP",T_DIM,T_BG);
- cv_line_t(8,16,232,16,T_DIM,1);
- cv_line_t(8,16,8+(int)progress*224/48,16,T_TEXT,1);
- cv_text_in(8,33,224,&AF_X,"EXPLORE THE UNHEARD.",T_TEXT,T_BG);
- /* Sparse scan field and eased pixel assembly. The seed is local geometry,
-  * never the song's RNG; this renderer owns no audio or track state. */
- int sweep=24+(int)((ms/4u)%192u);
- for(unsigned y=0;y<5;y++)for(unsigned x=0;x<26;x++)if(!((x+2u*y)&3u))
-  cv_rect(20+(int)x*8,46+(int)y*8,1,1,T_DIM);
- if(!off&&ms<820u)cv_line_t(sweep,46,sweep,84,T_DIM,1);
- for(unsigned k=0;k<5;k++)for(unsigned y=0;y<7;y++)for(unsigned x=0;x<5;x++)if(g[k][y]&(16u>>x)){
+ /* F L I P E R A M A, 5x7, bit 16 = left */
+ static const uint8_t g[9][7]={{31,16,16,30,16,16,16},{16,16,16,16,16,16,31},{14,4,4,4,4,4,14},{30,17,17,30,16,16,16},
+  {31,16,16,30,16,16,31},{30,17,17,30,20,18,17},{14,17,17,31,17,17,17},{17,27,21,21,17,17,17},{14,17,17,31,17,17,17}};
+ static const char *const part[6]={"PULSO","ONDA","RUIDO","FM","PWM","ARPEJO"};
+ cv_begin(240,120,FL_NIGHT);
+ cv_text_in(8,0,120,&AF_X,"FLIPERAMA",FL_PINK,FL_NIGHT);
+ cv_text_r(232,0,&AF_X,progress==48u?"PRONTO":"LIGANDO",FL_LINE,FL_NIGHT);
+ cv_line_t(8,16,232,16,FL_LINE,1);
+ cv_line_t(8,16,8+(int)progress*224/48,16,FL_MAG,1);
+ cv_text_in(8,30,224,&AF_X,"A MUSICA JOGA O JOGO.",FL_CREAM,FL_NIGHT);
+ for(unsigned y=0;y<5;y++)for(unsigned x=0;x<28;x++)if(!((x+2u*y)&3u))cv_rect(8+(int)x*8,46+(int)y*8,1,1,FL_LINE);
+ for(unsigned k=0;k<9;k++)for(unsigned y=0;y<7;y++)for(unsigned x=0;x<5;x++)if(g[k][y]&(16u>>x)){
   unsigned h=k*37u+x*17u+y*29u;
-  int age=(int)ms-80-(int)k*55-(int)(h%90u);if(age<0)continue;
+  int age=(int)ms-80-(int)k*40-(int)(h%90u);if(age<0)continue;
   int q=clamp(age*256/240,0,256);q=256-((256-q)*(256-q)>>8);
-  int d=(256-q)*(6+(int)((h>>2)&7u))/256;
-  int bx=42+(int)k*34+(int)x*4+((h&1u)?d/2:-d/2);
-  int by=52+(int)y*4+((h&2u)?d:-d);
-  if(d)cv_rect(bx,by+2,4,4,T_DIM);
-  cv_rect(bx,by,4,4,T_TEXT);
+  int d=(256-q)*(10+(int)((h>>2)&7u))/256;
+  int bx=12+(int)k*24+(int)x*4,by=50+(int)y*4-d*2;
+  cv_rect(bx+1,by+1,4,4,FL_VIO);
+  cv_rect(bx,by,4,4,y<3?FL_PINK:FL_MAG);
  }
- /* Stencil cut and pulse brackets keep the settled wordmark crisp. */
- cv_rect(34,65,176,1,T_BG);
- uint16_t edge=off||((ms/160u)&1u)?T_TEXT:T_DIM;
- cv_rect(26,46,12,1,edge);cv_rect(26,46,1,5,edge);
- cv_rect(204,46,12,1,edge);cv_rect(215,46,1,5,edge);
- cv_rect(26,84,12,1,edge);cv_rect(26,80,1,5,edge);
- cv_rect(204,84,12,1,edge);cv_rect(215,80,1,5,edge);
+ cv_rect(8,73,224,1,FL_NIGHT);cv_rect(8,77,224,1,FL_NIGHT);   /* speed cuts through the lower half */
+ uint16_t edge=off||((ms/160u)&1u)?FL_PINK:FL_LINE;
+ cv_rect(4,44,10,1,edge);cv_rect(4,44,1,5,edge);cv_rect(226,44,10,1,edge);cv_rect(235,44,1,5,edge);
+ cv_rect(4,84,10,1,edge);cv_rect(4,80,1,5,edge);cv_rect(226,84,10,1,edge);cv_rect(235,80,1,5,edge);
  unsigned head=(ms/80u)%48u;
  for(unsigned j=0;j<48;j++){
   int hot=!off&&progress==48u&&(j==head||j==(head+1u)%48u);
-  cv_rect(24+(int)j*4,99-hot,3,3+hot,j<progress?T_TEXT:T_DIM);
+  cv_rect(24+(int)j*4,97-hot,3,3+hot,j<progress?FL_MAG:FL_LINE);
  }
- cv_text_in(24,109,192,&AF_X,"A WORLD OF SOUND AWAITS.",T_DIM,T_BG);
+ if(progress==48u&&(off||(ms/400u)%2u==0u))cv_text_in(24,107,192,&AF_X,"INSIRA FICHA",FL_CREAM,FL_NIGHT);
  cv_blit(0,24);
- cv_begin(240,82,T_BG);
+ cv_begin(240,82,FL_NIGHT);
  for(unsigned k=0;k<6;k++){
   int x=8+(int)(k%3)*76,y=(int)(k/3)*42,age=(int)ms-150-(int)k*80,ready=age>=0;
-  cv_frame(x,y,72,38,T_DIM);
-  if(ready){int w=clamp(age*72/160,0,71);cv_line_t(x,y,x+w,y,T_TEXT,1);cv_line_t(x+71-w,y+37,x+71,y+37,T_TEXT,1);}
-  if(ready){
-   unsigned ph=off?0u:ms*0x480000u+k*0x2aaaaaaau;
-   int en=off?0:clamp(64+(osc_sine(ph)>>9),12,127);
-   six_machine_glyph(0,splash_engine(k),en,ph,x+5,y+3,62,22,T_TEXT);
-   cv_rect(x+66,y+3,2,2,off||((ms/120u+k)%6u<2u)?T_TEXT:T_DIM);
+  uint16_t c=ready?FL_CAB[k]:FL_LINE;
+  cv_frame(x,y,72,38,FL_LINE);
+  cv_rect(x,y,72,3,c);
+  if(ready){ /* a tiny screen: eight bars that bounce in the cabinet's colour */
+   for(unsigned b=0;b<8;b++){
+    unsigned ph=off?b*0x20000000u:ms*0x380000u+k*0x2aaaaaaau+b*0x1c000000u;
+    int hgt=4+((osc_sine(ph)+32768)*14>>16);
+    cv_rect(x+6+(int)b*8,y+24-hgt,5,hgt,c);
+   }
   }
-  cv_text_in(x,y+28,72,&AF_X,part[k],ready?T_TEXT:T_DIM,T_BG);
+  cv_text_in(x,y+28,72,&AF_X,part[k],ready?FL_CREAM:FL_LINE,FL_NIGHT);
  }
- cv_line_t(10,40,230,40,T_DIM,1);
- int packet=10+(int)((ms/8u)%216u);cv_rect(packet,40,5,1,T_TEXT);
+ cv_line_t(10,40,230,40,FL_LINE,1);
+ int packet=10+(int)((ms/8u)%216u);cv_rect(packet,40,5,1,FL_PINK);
  cv_blit(0,146);
 }
 

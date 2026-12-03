@@ -17,6 +17,7 @@ static uint32_t vage;                                   /* voice ages: one clock
  * Zero is unused; +1 lets a note at millisecond zero animate too. */
 static volatile uint32_t six_vis_note_at[NTRK];
 static volatile uint8_t six_vis_note_vel[NTRK];
+static volatile uint8_t six_vis_note_pitch[NTRK];   /* (FLIPERAMA) the note of the last hit: fl_scene.c */
 static int32_t lfo_wave(track_t *t, uint32_t ph)
 {
     switch (t->p[P_LWAVE]) {
@@ -718,6 +719,7 @@ static void trk_note_on(track_t *t, uint32_t note, uint32_t vel)
         return;
     }
     six_vis_note_vel[t-trk]=(uint8_t)clamp((int)vel,1,127);
+    six_vis_note_pitch[t-trk]=(uint8_t)note;
     six_vis_note_at[t-trk]=fm1_ms+1u;
     if(t->engine==ENGI_BREAK){six_break_note(t,note,vel);return;}
     mod_note(t, note, vel);                             /* the matrix's VEL / KEY / RAND */

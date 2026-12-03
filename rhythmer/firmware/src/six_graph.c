@@ -3,7 +3,8 @@
  * Motion comes from sequencer position and parameter values, never a free-running creature.
  */
 #include "jazzy_world.c"
-#define six_machine_glyph jw_draw
+#include "fl_scene.c"            /* FLIPERAMA: the cabinets' pixel games replace JAZZY's world */
+#define six_machine_glyph fl_draw
 static int six_visual_level(const track_t *t);
 static void six_mixer(void){
  int h=graph_h(),base=h-27,top=23;
