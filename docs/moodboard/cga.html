@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FLIPERAMA — mood board v4 (CGA)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<style>
+/* Mood v4: a DOS game of 1989 on a CGA card. Four colours (palette 1, high intensity): black, cyan, magenta, white.
+   Every other shade is ordered dithering. 320x200 screens, chunky bitmap letters, boxed scores, a stage rail. */
+:root{--k:#000;--c:#55FFFF;--m:#FF55FF;--w:#FFFFFF}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--k);color:var(--c);font:22px/1.25 "VT323",ui-monospace,monospace}
+main{max-width:980px;margin:0 auto;padding:22px 16px 90px}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+.scr{aspect-ratio:16/10;border:4px solid var(--m);box-shadow:0 0 0 4px var(--k),0 0 0 8px var(--c)}
+h2{margin:70px 0 4px;font:400 40px/1 "VT323",monospace;color:var(--m);letter-spacing:.06em;text-shadow:2px 2px 0 var(--c)}
+h2 + p{margin:0 0 18px;color:var(--w)}
+p{margin:0 0 12px}
+.w{color:var(--w)}.m{color:var(--m)}
+.top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px;color:var(--w)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:460px){.grid{grid-template-columns:1fr}}
+.cell .scrsq{aspect-ratio:1;border:2px solid var(--m);cursor:pointer}
+.cell b{display:block;margin-top:6px;color:var(--w);font-weight:400}
+.cell span{color:var(--c)}
+button{font:400 22px "VT323",monospace;background:var(--k);color:var(--w);border:2px solid var(--m);padding:4px 14px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--m);color:var(--k)}
+button:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+.sw{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sw canvas{aspect-ratio:1;border:2px solid #222}
+.sw b{display:block;color:var(--w);font-weight:400;margin-top:4px}
+.rules{margin:0;padding-left:22px;color:var(--w)}
+.rules li{margin:6px 0}
+.rules li::marker{color:var(--m);content:"► "}
+footer{margin-top:60px;color:var(--c);opacity:.8}
+#fixture{position:absolute;left:-9999px;top:0;width:400px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span>C:\FLIPERAMA&gt; FLIPER.EXE /CGA</span><span class="m">mood board v4 · 1989</span></div>
+
+  <div class="scr"><canvas id="title" width="320" height="200" aria-label="Tela de título: FLIPERAMA sobre montanhas pontilhadas em magenta e ciano, um gabinete soltando fumaça no vale, céu preto com estrelas"></canvas></div>
+
+  <h2>A TELA DE JOGO</h2>
+  <p>Espaço preto, estrelas de um pixel, dois placares em caixas e a régua das fases embaixo. As fases são as seis máquinas; o
+  marcador anda com a música.</p>
+  <div class="scr"><canvas id="hud" width="320" height="200" aria-label="Tela de jogo em CGA: estrelas, dois placares, a régua das seis fases"></canvas></div>
+
+  <h2>AS SEIS MÁQUINAS EM CGA</h2>
+  <p>As cenas do FLIPERAMA, ao vivo, passadas para as 4 cores com pontilhado ordenado. Clique numa tela para ouvir o chip.</p>
+  <div class="bar"><button type="button" id="mode" aria-pressed="true">MODO CGA</button><span id="st" class="w">SEM FICHA</span></div>
+  <div class="grid" id="grid"></div>
+
+  <h2>A PALETA</h2>
+  <p>Quatro cores e nenhuma outra. O lilás, o roxo, o rosa-claro e o verde-água saem do pontilhado entre duas delas.</p>
+  <div class="sw" id="sw"></div>
+
+  <h2>AS LETRAS</h2>
+  <p>Letreiro bitmap 5×7 aumentado em blocos, com brilho pontilhado em cima e sombra ciano; legendas em fonte de sistema.</p>
+  <div class="scr"><canvas id="type" width="320" height="200" aria-label="Amostras de letreiro: FLIPERAMA, GAME OVER em português, INSIRA FICHA e números do placar"></canvas></div>
+
+  <h2>AS REGRAS</h2>
+  <ul class="rules">
+    <li>Só <span class="m">preto</span>, <span>ciano</span>, <span class="m">magenta</span> e branco. Tom intermediário é pontilhado, nunca cor nova.</li>
+    <li>Tela de 320×200. Pixel grande, sem suavização, sem degradê.</li>
+    <li>Paisagem em massas pontilhadas: luz em magenta, sombra em ciano, fundo preto.</li>
+    <li>Letreiro em bitmap com brilho em cima; números do placar dentro de caixas com contorno.</li>
+    <li>A régua das fases embaixo de toda tela de jogo, com um planeta em cada ponta.</li>
+    <li>Tudo inventado: nenhum personagem, foguete ou tela de jogo real.</li>
+  </ul>
+  <footer>FLIPERAMA · mood board v4 · a linguagem dos jogos de PC em placa CGA (1989). Todas as telas são desenhadas aqui, em código.</footer>
+</main>
+
+<div id="fixture" aria-hidden="true"><button id="motion"></button><span id="status"></span><div id="salao"></div><div id="teclado"><span id="teclado-l"></span><div id="keys"></div></div></div>
+<script src="../../site/arcade.js"></script>
+<script>
+'use strict';
+{ /* a block of its own: site/arcade.js already declares W and friends */
+/* ---------- CGA ---------- */
+const PAL = [[0,0,0],[85,255,255],[255,85,255],[255,255,255]];
+const HEX = ['#000000','#55FFFF','#FF55FF','#FFFFFF'];
+const BAYER = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+const K = 0, C = 1, M = 2, W = 3;
+function px(g, x, y, c) { g.fillStyle = HEX[c]; g.fillRect(x, y, 1, 1); }
+function rect(g, x, y, w, h, c) { g.fillStyle = HEX[c]; g.fillRect(x, y, w, h); }
+/* a mix of colour a and b: level 0..16 of b, by the 4x4 Bayer matrix */
+function dith(g, x, y, w, h, a, b, level) {
+  for (let yy = y; yy < y + h; yy++) for (let xx = x; xx < x + w; xx++)
+    px(g, xx, yy, BAYER[yy & 3][xx & 3] < level ? b : a);
+}
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+
+/* ---------- the 5x7 bitmap font ---------- */
+const F7 = {A:[14,17,17,31,17,17,17],B:[30,17,17,30,17,17,30],C:[14,17,16,16,16,17,14],D:[30,17,17,17,17,17,30],E:[31,16,16,30,16,16,31],
+F:[31,16,16,30,16,16,16],G:[14,17,16,23,17,17,15],H:[17,17,17,31,17,17,17],I:[14,4,4,4,4,4,14],J:[7,2,2,2,2,18,12],K:[17,18,20,24,20,18,17],
+L:[16,16,16,16,16,16,31],M:[17,27,21,21,17,17,17],N:[17,17,25,21,19,17,17],O:[14,17,17,17,17,17,14],P:[30,17,17,30,16,16,16],
+Q:[14,17,17,17,21,18,13],R:[30,17,17,30,20,18,17],S:[15,16,16,14,1,1,30],T:[31,4,4,4,4,4,4],U:[17,17,17,17,17,17,14],V:[17,17,17,17,17,10,4],
+W:[17,17,17,21,21,21,10],X:[17,17,10,4,10,17,17],Y:[17,17,10,4,4,4,4],Z:[31,1,2,4,8,16,31],
+0:[14,17,19,21,25,17,14],1:[4,12,4,4,4,4,14],2:[14,17,1,2,4,8,31],3:[31,2,4,2,1,17,14],4:[2,6,10,18,31,2,2],5:[31,16,30,1,1,17,14],
+6:[6,8,16,30,17,17,14],7:[31,1,2,4,8,8,8],8:[14,17,17,14,17,17,14],9:[14,17,17,15,1,2,12],
+' ':[0,0,0,0,0,0,0],'!':[4,4,4,4,4,0,4],'.':[0,0,0,0,0,0,4],':':[0,12,12,0,12,12,0],'-':[0,0,0,31,0,0,0],'>':[8,4,2,1,2,4,8],'/':[1,1,2,4,8,16,16]};
+const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+function text(g, s, x, y, c, k = 1) {
+  for (const ch of norm(s)) {
+    const gl = F7[ch] || F7[' '];
+    for (let r = 0; r < 7; r++) for (let b = 0; b < 5; b++) if ((gl[r] >> (4 - b)) & 1) rect(g, x + b * k, y + r * k, k, k, c);
+    x += 6 * k;
+  }
+  return x;
+}
+const tw = (s, k = 1) => norm(s).length * 6 * k - k;
+/* the chunky title: black outline, cyan shadow, magenta body with a dithered white shine on the upper rows */
+function big(g, s, cx, y, k) {
+  const x0 = Math.round(cx - tw(s, k) / 2);
+  for (const [dx, dy] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,1],[1,-1],[-1,1]]) text(g, s, x0 + dx, y + dy, K, k);
+  text(g, s, x0 + 2, y + 2, C, k);
+  text(g, s, x0, y, M, k);
+  let x = x0;
+  for (const ch of norm(s)) {
+    const gl = F7[ch] || F7[' '];
+    for (let r = 0; r < 3; r++) for (let b = 0; b < 5; b++) if ((gl[r] >> (4 - b)) & 1)
+      dith(g, x + b * k, y + r * k, k, Math.ceil(k * (r === 2 ? 0.5 : 1)), M, W, r === 0 ? 12 : 6);
+    x += 6 * k;
+  }
+}
+/* the small system font: 3x5 */
+const F3 = {A:[2,5,7,5,5],B:[6,5,6,5,6],C:[3,4,4,4,3],D:[6,5,5,5,6],E:[7,4,6,4,7],F:[7,4,6,4,4],G:[3,4,5,5,3],H:[5,5,7,5,5],I:[7,2,2,2,7],
+J:[1,1,1,5,2],K:[5,5,6,5,5],L:[4,4,4,4,7],M:[5,7,7,5,5],N:[6,5,5,5,5],O:[2,5,5,5,2],P:[6,5,6,4,4],Q:[2,5,5,6,3],R:[6,5,6,5,5],S:[3,4,2,1,6],
+T:[7,2,2,2,2],U:[5,5,5,5,7],V:[5,5,5,5,2],W:[5,5,7,7,5],X:[5,5,2,5,5],Y:[5,5,2,2,2],Z:[7,1,2,4,7],0:[7,5,5,5,7],1:[2,6,2,2,7],2:[6,1,2,4,7],
+3:[6,1,2,1,6],4:[5,5,7,1,1],5:[7,4,6,1,6],6:[3,4,7,5,7],7:[7,1,1,2,2],8:[7,5,7,5,7],9:[7,5,7,1,6],' ':[0,0,0,0,0],'.':[0,0,0,0,2]};
+function small(g, s, x, y, c) {
+  for (const ch of norm(s)) { const gl = F3[ch] || F3[' ']; for (let r = 0; r < 5; r++) for (let b = 0; b < 3; b++) if ((gl[r] >> (2 - b)) & 1) px(g, x + b, y + r, c); x += 4; }
+  return x;
+}
+
+/* ---------- the title screen ---------- */
+const tg = document.getElementById('title').getContext('2d');
+function ridge(x, seed, base, amp) {   /* a jagged skyline: sines plus sharp noise */
+  let h = 0;
+  for (let i = 1; i <= 4; i++) h += Math.abs(Math.sin(x * 0.011 * i + seed * i * 1.7)) * amp / i;
+  return base - h - hash(Math.floor(x / 3) + seed * 100) * 4;
+}
+const bg = document.createElement('canvas'); bg.width = 320; bg.height = 200;
+let bgReady = false;
+function drawTitle(t) {
+  if (!bgReady) { drawBackdrop(bg.getContext('2d')); bgReady = true; }
+  tg.drawImage(bg, 0, 0);
+  for (let i = 0; i < 70; i++) { if (hash(i + Math.floor(t * 2)) > .9) { const x = Math.floor(hash(i) * 320), y = Math.floor(hash(i + 99) * 90); px(tg, x, y, M); } }
+  drawFront(t);
+}
+function drawBackdrop(tg) {
+  rect(tg, 0, 0, 320, 200, K);
+  for (let i = 0; i < 70; i++) { const x = Math.floor(hash(i) * 320), y = Math.floor(hash(i + 99) * 90); px(tg, x, y, i % 3 ? W : C); }
+  /* three ranges, far to near: lit faces magenta, shadow faces cyan, all by dithering on black */
+  const ranges = [[0.3, 118, 46, [C, 4], [M, 6]], [1.9, 140, 52, [C, 6], [M, 10]], [3.4, 158, 40, [C, 9], [M, 14]]];
+  for (const [seed, base, amp, sh, lit] of ranges) {
+    for (let x = 0; x < 320; x++) {
+      const top = Math.round(ridge(x, seed, base, amp)), slope = ridge(x + 1, seed, base, amp) - ridge(x - 1, seed, base, amp);
+      for (let y = top; y < 172; y++) {
+        const depth = (y - top) / 40, litSide = slope > 0;
+        const [c, lv] = litSide ? lit : sh;
+        const level = Math.max(0, Math.round(lv - depth * 10 + (hash(x * 7 + y) - .5) * 3));
+        px(tg, x, y, BAYER[y & 3][x & 3] < level ? c : K);
+        if (y === top) px(tg, x, y, litSide ? M : C);
+      }
+    }
+  }
+  /* the valley floor: lavender = magenta + white, purple = magenta + black */
+  dith(tg, 0, 172, 320, 8, K, M, 7); dith(tg, 0, 180, 320, 20, M, W, 5);
+}
+function drawFront(t) {
+  /* the cabinet in the valley, with its smoke */
+  const cx = 160, by = 176;
+  rect(tg, cx - 9, by - 34, 18, 34, W); rect(tg, cx - 7, by - 31, 14, 6, M);
+  rect(tg, cx - 6, by - 23, 12, 9, K); dith(tg, cx - 5, by - 22, 10, 7, K, C, 6);
+  rect(tg, cx - 9, by - 13, 18, 2, M); px(tg, cx - 4, by - 15, M); px(tg, cx + 2, by - 15, C); px(tg, cx + 5, by - 15, C);
+  rect(tg, cx - 9, by - 34, 1, 34, M); rect(tg, cx + 8, by - 34, 1, 34, C);
+  for (let i = 0; i < 9; i++) {
+    const a = (t * 0.7 + i / 9) % 1, sx = cx + (i - 4) * 5 + Math.sin(i * 3 + t) * 3, sy = by - 2 - a * 6, r = 3 + a * 5;
+    for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) if (xx * xx + yy * yy <= r * r) px(tg, Math.round(sx + xx), Math.round(sy + yy), (xx + yy) > r * .3 ? (BAYER[(sy + yy) & 3][(sx + xx) & 3] < 9 ? W : C) : W);
+  }
+  big(tg, 'FLIPERAMA', 160, 18, 4);
+  const sub = 'A MUSICA JOGA O JOGO';
+  rect(tg, Math.round(160 - tw(sub) / 2) - 4, 52, tw(sub) + 8, 11, K);
+  text(tg, sub, Math.round(160 - tw(sub) / 2), 54, C);
+  if (Math.floor(t * 2) % 2) { const s = 'APERTE QUALQUER TECLA'; rect(tg, 160 - tw(s) / 2 - 4, 184, tw(s) + 8, 11, K); text(tg, s, Math.round(160 - tw(s) / 2), 186, W); }
+}
+
+/* ---------- the game screen with the HUD ---------- */
+const hg = document.getElementById('hud').getContext('2d');
+const STAGES = ['PULSO', 'ONDA', 'RUIDO', 'FM', 'PWM', 'ARPEJO'];
+function planet(g, x, y, r, a, b) {
+  for (let yy = -r; yy <= r; yy++) for (let xx = -r; xx <= r; xx++) if (xx * xx + yy * yy <= r * r)
+    px(g, x + xx, y + yy, (xx * xx + yy * yy) / (r * r) + (xx + yy) / (r * 3) > .55 ? (BAYER[(y + yy) & 3][(x + xx) & 3] < 8 ? a : K) : (BAYER[(y + yy) & 3][(x + xx) & 3] < 11 ? b : a));
+}
+function box(g, x, y, w, h, n) {
+  rect(g, x, y, w, h, K); rect(g, x, y, w, 1, M); rect(g, x, y + h - 1, w, 1, M); rect(g, x, y, 1, h, M); rect(g, x + w - 1, y, 1, h, M);
+  rect(g, x + 1, y + 1, w - 2, 1, W);
+  const s = String(n); text(g, s, x + w - 4 - tw(s, 2), y + 3, W, 2);
+}
+let score1 = 0, score2 = 0, frame = 0;
+function drawHud(t) {
+  rect(hg, 0, 0, 320, 200, K);
+  for (let i = 0; i < 90; i++) {
+    const sp = 6 + (i % 5) * 7, x = Math.floor(hash(i) * 320), y = Math.floor((hash(i + 40) * 160 + t * sp) % 160);
+    const c = i % 4 === 0 ? M : i % 3 === 0 ? C : W;
+    px(hg, x, y, c); if (i % 11 === 0) { px(hg, x - 1, y, c); px(hg, x + 1, y, c); px(hg, x, y - 1, c); px(hg, x, y + 1, c); }
+  }
+  /* the player's craft: a little coin-op cabinet with jets, bobbing */
+  const x = 160 + Math.round(Math.sin(t * 1.3) * 40), y = 92 + Math.round(Math.sin(t * 2.1) * 10);
+  rect(hg, x - 5, y - 8, 10, 16, W); rect(hg, x - 3, y - 6, 6, 4, K); dith(hg, x - 2, y - 5, 4, 2, K, C, 8); px(hg, x - 2, y + 1, M); px(hg, x + 1, y + 1, C);
+  for (let j = 0; j < 4; j++) if (hash(j + Math.floor(t * 12)) > .3) px(hg, x - 2 + j, y + 9 + Math.floor(hash(j * 3 + Math.floor(t * 12)) * 3), j % 2 ? M : C);
+  box(hg, 20, 156, 64, 18, score1); box(hg, 236, 156, 64, 18, score2);
+  /* the stage rail */
+  const y0 = 186; rect(hg, 14, y0, 292, 1, W);
+  for (let i = 0; i <= 72; i++) rect(hg, 14 + i * 4, y0 - (i % 12 === 0 ? 3 : 1), 1, i % 12 === 0 ? 7 : 3, i % 12 === 0 ? M : C);
+  STAGES.forEach((s, i) => small(hg, s, 14 + i * 48 + 6, y0 - 9, i % 2 ? C : M));
+  planet(hg, 8, y0, 6, C, W); planet(hg, 312, y0, 5, M, W);
+  const p = (t / 24) % 1, mx = 14 + Math.round(p * 292); rect(hg, mx - 1, y0 - 4, 3, 9, W); px(hg, mx, y0 - 5, M);
+}
+
+/* ---------- the six scenes, converted to CGA live ---------- */
+const MIX = [];   /* every dithered mix of two palette colours at five levels: its RGB, its pair, its level */
+for (let a = 0; a < 4; a++) for (let b = a; b < 4; b++) for (const lv of a === b ? [0] : [4, 8, 12]) {
+  const f = lv / 16; MIX.push({ rgb: PAL[a].map((v, i) => v * (1 - f) + PAL[b][i] * f), a, b, lv });
+}
+function toCGA(src, dst) {
+  const s = src.getContext('2d').getImageData(0, 0, 120, 120), d = dst.getContext('2d'), o = d.createImageData(120, 120);
+  for (let y = 0; y < 120; y++) for (let x = 0; x < 120; x++) {
+    const i = (y * 120 + x) * 4, r = s.data[i], g = s.data[i + 1], b = s.data[i + 2];
+    let best = MIX[0], bd = 1e9;
+    for (const m of MIX) { const dr = r - m.rgb[0], dg = g - m.rgb[1], db = b - m.rgb[2], dd = dr * dr * .3 + dg * dg * .59 + db * db * .11; if (dd < bd) { bd = dd; best = m; } }
+    const c = PAL[BAYER[y & 3][x & 3] < best.lv ? best.b : best.a];
+    o.data[i] = c[0]; o.data[i + 1] = c[1]; o.data[i + 2] = c[2]; o.data[i + 3] = 255;
+  }
+  d.putImageData(o, 0, 0);
+}
+let cga = true;
+const grid = document.getElementById('grid');
+const cells = cabs.map((cab, i) => {
+  Object.defineProperty(cab, 'visible', { get: () => true, set() {} });
+  const el = document.createElement('div'); el.className = 'cell';
+  const out = document.createElement('canvas'); out.width = out.height = 120; out.className = 'scrsq';
+  out.setAttribute('role', 'img'); out.setAttribute('aria-label', cab.game + ', a máquina ' + cab.name + ', em CGA');
+  el.append(out);
+  const b = document.createElement('b'); b.innerHTML = cab.name + ' <span>· ' + cab.game + '</span>'; el.append(b);
+  grid.append(el);
+  out.addEventListener('click', () => { toggle(cab); document.getElementById('st').textContent = active ? 'TOCANDO ' + norm(active.name) : 'SEM FICHA'; });
+  return { src: cab.el.querySelector('canvas'), out };
+});
+document.getElementById('mode').addEventListener('click', e => { cga = !cga; e.currentTarget.setAttribute('aria-pressed', String(cga)); e.currentTarget.textContent = cga ? 'MODO CGA' : 'CORES ORIGINAIS'; });
+
+/* ---------- swatches and type ---------- */
+const SW = [['PRETO', K, K, 0], ['CIANO', C, C, 0], ['MAGENTA', M, M, 0], ['BRANCO', W, W, 0],
+  ['LILAS', M, W, 6], ['ROXO', K, M, 8], ['VERDE-AGUA', K, C, 8], ['ROSA-CLARO', W, M, 6],
+  ['GELO', C, W, 8], ['NOITE', K, C, 3], ['NEON', M, C, 8], ['CINZA', K, W, 8]];
+const swEl = document.getElementById('sw');
+for (const [n, a, b, lv] of SW) {
+  const d = document.createElement('div'), cv = document.createElement('canvas'); cv.width = cv.height = 24;
+  dith(cv.getContext('2d'), 0, 0, 24, 24, a, b, lv); d.append(cv);
+  const t = document.createElement('b'); t.textContent = n + (lv ? ' · ' + lv + '/16' : ''); d.append(t); swEl.append(d);
+}
+const yg = document.getElementById('type').getContext('2d');
+rect(yg, 0, 0, 320, 200, K);
+big(yg, 'FLIPERAMA', 160, 12, 4);
+big(yg, 'FIM DE JOGO', 160, 58, 3);
+text(yg, 'INSIRA FICHA', Math.round(160 - tw('INSIRA FICHA', 2) / 2), 100, W, 2);
+box(yg, 40, 128, 96, 18, 98420); box(yg, 184, 128, 96, 18, 2362);
+small(yg, 'RECORDE', 40, 150, M); small(yg, 'JOGADOR', 184, 150, C);
+small(yg, 'FONTE DE SISTEMA 3X5 . ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789', 14, 172, C);
+text(yg, '5X7: ABCDEFGHIJ 0123456789', 14, 184, W);
+
+/* ---------- the loop ---------- */
+function loop(ms) {
+  const t = ms / 1000;
+  drawTitle(t); drawHud(t);
+  if (active) { score1 = (score1 + 3) % 100000; } else score1 = (score1 + 1) % 100000;
+  score2 = Math.floor(t * 7) % 100000;
+  frame++;
+  for (const [i, c] of cells.entries()) {
+    if (cga) { if ((frame + i) % 2 === 0) toCGA(c.src, c.out); }
+    else c.out.getContext('2d').drawImage(c.src, 0, 0);
+  }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
