@@ -19,9 +19,9 @@ ROWS = ["................",
         "..vvvvvvvvvvvv..",
         "..dddddddddddd..",
         "................"]
-BG = "#120A2A"
-C = {"m": "#E04FD0", "p": "#F6A8E4", "d": "#8E3BD8", "c": "#F3E6C8", "v": "#8E3BD8", "V": "#B9A3F5",
-     "y": "#F2C14E", "r": "#7FE7F2"}
+BG = "#000000"
+C = {"m": "#FF55FF", "p": "#FFFFFF", "d": "#FF55FF", "c": "#FFFFFF", "v": "#55FFFF", "V": "#55FFFF",
+     "y": "#00FF00", "r": "#FF55FF"}   # the site's CGA colours and its phosphor green
 site = Path(__file__).resolve().parents[2] / "site"
 
 svg = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">',
