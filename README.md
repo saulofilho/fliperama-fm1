@@ -5,6 +5,8 @@ screen, and the one who plays the game is **the music**. Every note is a jump, e
 chord is a firework. You write the beat and the game plays itself, like the attract mode of an old arcade machine
 that runs until someone drops in a coin.
 
+![The FLIPERAMA title screen in cyan and magenta, with an arcade cabinet and Press any key](.github/images/screenshot.webp)
+
 > **Status: early development.** The plan, the mood board and the base firmware are in place. The six chips and the
 > six games are not written yet, so there is nothing to install. Do not flash the current build expecting FLIPERAMA.
 
